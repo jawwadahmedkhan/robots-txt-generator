@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robots.txt Generator — Free SEO Tool with WordPress & Shopify Presets</title>
+<meta name="description" content="Free robots.txt generator. Build allow/disallow rules, add your sitemap, use WordPress or Shopify presets, then copy or download.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#03040a;color:#e6edf3;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}.wrap{max-width:1100px;margin:auto;padding:34px 18px 60px}.badge{display:inline-block;border:1px solid #a3e635;color:#bef264;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:2px}h1{font-size:clamp(34px,6vw,58px);margin:16px 0 8px;line-height:1.05}h1 span{background:linear-gradient(90deg,#a3e635,#22d3ee,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}.sub{color:#a8b3c7;font-size:18px;max-width:720px}.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 18px}.tab{background:#0b1120;border:1px solid #1e293b;color:#cbd5e1;padding:11px 18px;border-radius:999px;cursor:pointer;font-weight:700}.tab.active{border-color:#a3e635;color:#bef264;box-shadow:0 0 18px rgba(163,230,53,.25)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}.panel{background:#0b1120;border:1px solid #1e293b;border-radius:18px;padding:22px}label{display:block;font-size:13px;font-weight:700;color:#94a3b8;margin:14px 0 6px}input,textarea{width:100%;background:#05070d;border:1px solid #24304a;color:#e6edf3;border-radius:10px;padding:11px 12px;font-size:15px}input:focus,textarea:focus{outline:none;border-color:#a3e635}pre{background:#05070d;border:1px solid #24304a;border-radius:14px;padding:18px;overflow:auto;font-size:13.5px;line-height:1.55;color:#bef264;min-height:320px;white-space:pre-wrap}.btn{background:linear-gradient(90deg,#a3e635,#22d3ee);border:0;color:#04120a;font-weight:850;padding:13px 22px;border-radius:12px;cursor:pointer;font-size:15px}.btn2{background:#131a33;color:#e2e8f0;border:1px solid #24304a}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.note{color:#94a3b8;font-size:14px;margin-top:18px}.warn{color:#fbbf24}footer{margin-top:44px;color:#64748b;text-align:center}a{color:#bef264}
+</style></head><body><div class="wrap">
+<span class="badge">FREE SEO TOOL</span><h1>Robots.txt <span>Generator</span></h1>
+<p class="sub">Build clean crawl rules for search engines — pick a preset or write your own allow/disallow paths, add your sitemap, then copy or download.</p>
+<div class="tabs" id="tabs">
+<button class="tab active" data-p="custom">✏️ Custom</button><button class="tab" data-p="wordpress">WordPress</button><button class="tab" data-p="shopify">Shopify</button><button class="tab" data-p="allow">Allow all</button><button class="tab" data-p="block">Block all</button></div>
+<div class="grid"><div class="panel">
+<label style="margin-top:0">USER-AGENT</label><input id="ua" value="*">
+<label>DISALLOW PATHS (one per line)</label><textarea id="dis" rows="6">/wp-admin/
+/private/
+/search?</textarea>
+<label>ALLOW PATHS (one per line, optional)</label><textarea id="allow" rows="3">/wp-admin/admin-ajax.php</textarea>
+<label>CRAWL-DELAY (optional, seconds)</label><input id="delay" type="number" min="0" placeholder="Leave empty for none">
+<label>SITEMAP URL</label><input id="sitemap" placeholder="https://example.com/sitemap.xml">
+</div><div class="panel"><label style="margin-top:0">YOUR ROBOTS.TXT</label><pre id="out"></pre>
+<div class="row"><button class="btn" id="copy">📋 Copy</button><button class="btn btn2" id="download">⬇ Download robots.txt</button></div>
+<p class="note" id="warn"></p><p class="note">Upload the file to your domain root: <code>example.com/robots.txt</code>. Test it in Google Search Console before relying on it.</p>
+</div></div>
+<footer>Built by <a href="https://github.com/jawwadahmedkhan">Jawad Ahmed Khan</a> — SEO Specialist · Web Developer · AI Automation</footer></div>
+<script>
+const $=id=>document.getElementById(id);
+const presets={custom:null,wordpress:{dis:"/wp-admin/\n/wp-includes/\n/?s=\n/search/",allow:"/wp-admin/admin-ajax.php"},shopify:{dis:"/admin\n/cart\n/checkout\n/account\n/search",allow:""},allow:{dis:"",allow:"/"},block:{dis:"/",allow:""}};
+function lines(v){return v.split(/\n/).map(s=>s.trim()).filter(Boolean)}
+function render(){
+ let out="User-agent: "+($("ua").value.trim()||"*")+"\n";
+ const allow=lines($("allow").value),dis=lines($("dis").value);
+ allow.forEach(p=>out+="Allow: "+p+"\n");
+ if(dis.length)dis.forEach(p=>out+="Disallow: "+p+"\n");else out+="Disallow:\n";
+ if($("delay").value)out+="Crawl-delay: "+$("delay").value+"\n";
+ if($("sitemap").value.trim())out+="\nSitemap: "+$("sitemap").value.trim()+"\n";
+ $("out").textContent=out;
+ let w=[];
+ if(dis.includes("/"))w.push("⚠️ Disallow: / blocks every crawler from the whole site. Only use this on staging/private sites.");
+ if($("sitemap").value.trim()&&!/^https?:\/\//.test($("sitemap").value.trim()))w.push("⚠️ Sitemap should be a full URL starting with https://");
+ if(dis.some(p=>!p.startsWith("/")))w.push("⚠️ Paths should start with / (for example /private/).");
+ $("warn").innerHTML=w.map(x=>'<span class="warn">'+x+'</span>').join("<br>");
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");const p=presets[b.dataset.p];if(p){$("dis").value=p.dis;$("allow").value=p.allow}render()});
+["ua","dis","allow","delay","sitemap"].forEach(id=>$(id).addEventListener("input",render));
+$("copy").onclick=async()=>{await navigator.clipboard.writeText($("out").textContent);$("copy").textContent="✓ Copied";setTimeout(()=>$("copy").textContent="📋 Copy",1500)};
+$("download").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("out").textContent],{type:"text/plain"}));a.download="robots.txt";a.click()};
+render();
+</script></body></html>
